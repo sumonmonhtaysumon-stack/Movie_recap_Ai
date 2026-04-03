@@ -1,0 +1,31 @@
+import streamlit as st
+from gtts import gTTS
+from moviepy.editor import ColorClip, AudioFileClip
+import os
+
+st.set_page_config(page_title="Movie Recap AI", page_icon="🎬")
+st.title("🎬 Movie Recap AI Generator")
+
+script = st.text_area("ဇာတ်လမ်းအညွှန်းကို ဒီမှာရေးပါ (မြန်မာ/English):", "ဒီနေ့ ပြောပြပေးမှာကတော့...")
+
+if st.button("ဗီဒီယို ဖန်တီးမည်"):
+    if script:
+        with st.spinner('ခဏစောင့်ပါ... ဗီဒီယို ဖန်တီးနေသည်'):
+            # အသံဖိုင်လုပ်ခြင်း
+            tts = gTTS(text=script, lang='my')
+            tts.save("voice.mp3")
+            
+            # ၅ စက္ကန့်စာ ဗီဒီယိုအလွတ်နဲ့ အသံပေါင်းခြင်း
+            audio = AudioFileClip("voice.mp3")
+            duration = audio.duration
+            clip = ColorClip(size=(720, 1280), color=(0, 0, 0)).set_duration(duration)
+            final_video = clip.set_audio(audio)
+            
+            # ဖိုင်ထုတ်ခြင်း
+            final_video.write_videofile("recap.mp4", fps=24, codec="libx264")
+            
+            # ပြသခြင်း
+            st.video("recap.mp4")
+            st.success("ပြီးပါပြီ!")
+    else:
+        st.warning("ကျေးဇူးပြု၍ Script အရင်ရေးပါ။")
